@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+}
+
+model Tour {
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String
+  price       Float
+  tourDates   TourDate[]
+  createdAt   DateTime   @default(now())
+}
+
+model TourDate {
+  id        Int       @id @default(autoincrement())
+  tourId    Int
+  tour      Tour      @relation(fields: [tourId], references: [id])
+  date      DateTime
+  seats     Int
+  bookings  Booking[]
+}
+
+model Booking {
+  id         Int           @id @default(autoincrement())
+  userId     Int
+  user       User          @relation(fields: [userId], references: [id])
+  tourDateId Int
+  tourDate   TourDate      @relation(fields: [tourDateId], references: [id])
+  seats      Int
+  status     BookingStatus @default(PENDING)
+  createdAt  DateTime      @default(now())
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
